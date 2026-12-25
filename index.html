@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090817">
+<title>NESHI — AI Assistant</title>
+<style>
+:root{--bg:#080817;--panel:#111126;--purple:#9b6cff;--cyan:#39d9f5;--muted:#a9a4c9}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 5%,#24164a 0,#0b0a1c 42%,#060711 100%);color:#f5f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px 15px 32px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-size:25px;font-weight:850;letter-spacing:3px;color:#fff;text-shadow:0 0 18px #956cff}
+.brand small{display:block;font-size:10px;letter-spacing:4px;color:var(--cyan);font-weight:600}
+.pill{font-size:11px;color:#8ef6c2;border:1px solid #236b63;background:#0b2928;padding:6px 10px;border-radius:20px}
+.hero{border:1px solid #51417d;background:linear-gradient(145deg,#19142eeb,#0c1024f2);border-radius:24px;padding:20px 17px;text-align:center;box-shadow:0 0 35px #6b3bff22;overflow:hidden}
+.avatar{width:142px;height:142px;margin:4px auto 12px;border-radius:50%;border:2px solid #946bff;box-shadow:0 0 0 8px #8a5cff18,0 0 38px #6c49ff88;background:radial-gradient(circle at 50% 35%,#6043a0,#20173f 62%,#111329);display:grid;place-items:center;font-size:76px}
+h1{font-size:24px;margin:7px 0 5px}
+.subtitle{color:#c7c1e4;font-size:14px;margin:0 auto 15px;max-width:420px}
+.status{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#b8b2d8;font-size:11px}
+.status span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#48e6b1;margin-right:6px;box-shadow:0 0 9px #48e6b1}
+.chat{margin-top:16px;border:1px solid #292747;border-radius:20px;background:#0d0e20;padding:14px;min-height:170px}
+.chathead{display:flex;justify-content:space-between;color:#c5b8ff;font-size:12px;margin-bottom:10px}
+.messages{display:flex;flex-direction:column;gap:9px;max-height:270px;overflow:auto}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;white-space:pre-wrap}
+.bot{background:#1b1933;border:1px solid #40356d;align-self:flex-start}
+.user{background:#29204c;border:1px solid #7454bc;align-self:flex-end}
+.controls{display:flex;gap:9px;margin-top:12px}
+input{min-width:0;flex:1;background:#090a18;border:1px solid #393456;color:white;border-radius:13px;padding:13px;font-size:14px;outline:none}
+button{border:0;border-radius:13px;padding:0 15px;background:linear-gradient(135deg,#8757ed,#4a8dff);color:white;font-weight:700;font-size:14px}
+button:active{transform:scale(.97)}
+.microw{text-align:center;margin:17px 0 4px}
+.mic{width:68px;height:68px;border-radius:50%;border:2px solid #55dff8;background:radial-gradient(circle,#433080,#16152d);font-size:27px;box-shadow:0 0 24px #6c57ff77;cursor:pointer}
+.mic.listening{background:linear-gradient(135deg,#a348db,#167fbc);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 35px #45e6ff}}
+#micStatus{font-size:12px;color:var(--cyan);margin-top:8px}
+.hint{color:#8e89ad;font-size:11px;text-align:center;margin-top:16px;line-height:1.5}
+footer{text-align:center;color:#77728f;font-size:10px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">✦ NESHI<small>PERSONAL AI ASSISTANT</small></div><div class="pill">● SIAP</div></header>
+<section class="hero">
+  <div class="avatar" aria-label="Ikon karakter NESHI">👩🏻‍💻</div>
+  <h1>Halo, aku NESHI ✨</h1>
+  <p class="subtitle">Teman AI kamu. Aku siap menemani ngobrol dan membantu mencari jawaban.</p>
+  <div class="status"><span>Antarmuka aktif</span><span>Suara browser</span><span>Mode demo</span></div>
+</section>
+<section class="chat">
+  <div class="chathead"><strong>RUANG OBROLAN</strong><span>NESHI • online</span></div>
+  <div class="messages" id="messages"><div class="msg bot">Haii! Aku NESHI. 💜 Tulis pesan atau tekan tombol mikrofon untuk mencoba fitur suara.</div></div>
+  <div class="controls"><input id="prompt" placeholder="Ketik pesan untuk NESHI..." autocomplete="off"><button id="send">Kirim</button></div>
+  <div class="microw"><button class="mic" id="mic" aria-label="Mulai bicara">🎙️</button><div id="micStatus">Tekan untuk berbicara</div></div>
+</section>
+<p class="hint">Catatan: ini prototipe awal. Pengenalan suara bergantung pada dukungan browser dan izin mikrofon. Jawaban AI sungguhan dan pencarian internet akan kita sambungkan pada tahap berikutnya.</p>
+<footer>NESHI © 2026 • Dibuat dengan 💜</footer>
+</div>
+<script>
+const messages=document.getElementById('messages'), input=document.getElementById('prompt');
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+function reply(text){
+ const t=text.toLowerCase(); let answer='Aku masih dalam mode demo, jadi belum bisa memproses semua pertanyaan. Nanti kita sambungkan ke AI sungguhan ya! 💜';
+ if(/halo|hai|hi|hello/.test(t)) answer='Halooo! Senang kamu datang. Ada yang ingin kamu lakukan hari ini? ✨';
+ else if(/nama/.test(t)) answer='Namaku NESHI! Aku asisten AI perempuan yang siap membantu kamu. 💜';
+ else if(/siapa kamu|tentang kamu/.test(t)) answer='Aku NESHI, asisten virtual dengan kepribadian ramah, cerdas, ceria, dan bisa serius saat dibutuhkan.';
+ else if(/terima kasih|makasih/.test(t)) answer='Sama-samaaa! Senang bisa membantu kamu. ♡';
+ add(answer,'bot'); if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.lang='id-ID';u.rate=1; speechSynthesis.speak(u)}
+}
+function send(){const v=input.value.trim();if(!v)return;add(v,'user');input.value='';setTimeout(()=>reply(v),250)}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+const mic=document.getElementById('mic'), status=document.getElementById('micStatus');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){mic.disabled=true;status.textContent='Browser ini belum mendukung pengenalan suara.'}
+else{const rec=new SR();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;
+ mic.addEventListener('click',()=>{try{rec.start()}catch(e){}});
+ rec.onstart=()=>{mic.classList.add('listening');status.textContent='Mendengarkan...'};
+ rec.onresult=e=>{input.value=e.results[0][0].transcript;send()};
+ rec.onerror=e=>{status.textContent='Mikrofon tidak tersedia: '+e.error};
+ rec.onend=()=>{mic.classList.remove('listening');if(status.textContent==='Mendengarkan...')status.textContent='Tekan untuk berbicara'};
+}
+</script>
+</body>
+</html>
