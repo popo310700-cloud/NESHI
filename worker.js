@@ -29,7 +29,6 @@ export default {
         throw new Error("Pesan masih kosong.");
       }
 
-      // 1. Dapatkan jawaban dari Gemini
       const geminiResponse = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
@@ -64,11 +63,18 @@ export default {
         geminiData.candidates?.[0]?.content?.parts?.[0]?.text ||
         "Maaf, NESHI belum mendapat jawaban.";
 
-      // 2. Ubah jawaban menjadi suara Kirana Dewi
+      // Bersihkan emoji untuk Giggy
+      const speechText = answer
+        .replace(/\p{Extended_Pictographic}/gu, "")
+        .replace(/\p{Emoji_Modifier}/gu, "")
+        .replace(/[\uFE0F\u200D]/g, "")
+        .trim()
+        .slice(0, 3000);
+
       let audioUrl = null;
       let voiceError = null;
 
-      if (env.GIGGY_API_KEY && answer.trim().split(/\s+/).length >= 4) {
+      if (env.GIGGY_API_KEY && speechText.split(/\s+/).length >= 4) {
         try {
           const voiceResponse = await fetch(
             "https://api.giggy.ai/v1/text-to-speech",
@@ -80,7 +86,7 @@ export default {
                 "xi-api-key": env.GIGGY_API_KEY
               },
               body: JSON.stringify({
-                text: answer.slice(0, 3000),
+                text: speechText,
                 voice_id: "149d3d91-b269-4464-9561-40c3df062308",
                 mode: "fast",
                 output_format: "mp3_24000_160",
@@ -104,7 +110,6 @@ export default {
         voiceError = "API Key Giggy belum dipasang.";
       }
 
-      // 3. Kirim jawaban dan alamat audio ke website
       return json({
         answer,
         audioUrl,
