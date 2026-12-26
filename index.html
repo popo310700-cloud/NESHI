@@ -88,11 +88,28 @@ async function reply(text) {
 
     lastMessage.textContent = data.answer;
 
-    if (data.audioUrl) {
-  const audio = new Audio(data.audioUrl);
-  audio.play().catch(() => {
-    add("Suara NESHI belum bisa diputar. 💜", "bot");
+
+if (data.audioBase64) {
+  const audio = new Audio(
+    "data:audio/mpeg;base64," + data.audioBase64
+  );
+
+  audio.play().catch(error => {
+    console.log("Audio gagal diputar:", error);
   });
+
+} else if (data.audioUrl) {
+  const audio = new Audio(data.audioUrl);
+
+  audio.play().catch(error => {
+    console.log("Audio gagal diputar:", error);
+  });
+
+} else {
+  add("Suara NESHI belum tersedia. 💜", "bot");
+  console.log(data.voiceError);
+}
+    
 } else {
   add(
     "Jawabanku sudah siap, tapi suara belum tersedia. 💜 " +
