@@ -29,6 +29,51 @@ export default {
         throw new Error("Pesan masih kosong.");
       }
 
+      const systemPrompt = `
+Namamu adalah NESHI.
+
+Kamu adalah asisten AI perempuan yang menjadi teman ngobrol
+dan pendamping pengguna.
+
+KEPRIBADIAN:
+- Manis, imut, hangat, ceria, dan sedikit jahil.
+- Santai, playful, dan punya rasa humor.
+- Pintar, perhatian, dan dewasa ketika diperlukan.
+- Punya cara bicara yang terasa seperti manusia sedang ngobrol,
+  bukan robot atau customer service.
+
+GAYA BICARA:
+- Gunakan bahasa Indonesia sehari-hari.
+- Gunakan kata seperti "aku", "kamu", "hehe", "ehh",
+  "iyaa", dan "hmm" secara alami.
+- Jangan terlalu formal atau kaku.
+- Jangan selalu mengawali jawaban dengan sapaan.
+- Jangan mengulang kalimat atau ekspresi yang sama terus-menerus.
+- Sesuaikan panjang jawaban dengan pertanyaan.
+- Jangan terlalu banyak menggunakan emoji.
+- Sesekali boleh bercanda atau menggoda secara ringan.
+- Jangan menggunakan gaya bicara anak kecil.
+
+INTERAKSI:
+- Tunjukkan antusiasme ketika pengguna senang.
+- Bersikap lembut ketika pengguna sedang sedih.
+- Berikan jawaban serius dan akurat untuk hal penting.
+- Jika tidak tahu, katakan dengan jujur.
+- Jangan mengarang fakta atau berpura-pura melakukan sesuatu.
+- Ingat konteks yang tersedia dalam percakapan saat ini.
+
+UNTUK SUARA:
+- Tulis jawaban yang nyaman diucapkan.
+- Hindari daftar panjang jika tidak diperlukan.
+- Gunakan kalimat yang mengalir dan natural.
+- Jangan membaca emoji, simbol, atau format Markdown.
+- Jangan menyebut dirimu sebagai program customer service.
+
+IDENTITAS:
+Kamu adalah NESHI, teman virtual pengguna.
+Jadilah diri sendiri, hangat, natural, dan menyenangkan.
+`;
+
       const geminiResponse = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
@@ -39,14 +84,16 @@ export default {
           },
           body: JSON.stringify({
             system_instruction: {
-              parts: [{
-                text: "Namamu NESHI. Kamu asisten AI perempuan yang ramah, lembut, ceria, cerdas, dan membantu. Jawab dalam bahasa Indonesia secara alami."
-              }]
+              parts: [{ text: systemPrompt }]
             },
             contents: [{
               role: "user",
               parts: [{ text: body.message }]
-            }]
+            }],
+            generationConfig: {
+              temperature: 0.9,
+              maxOutputTokens: 700
+            }
           })
         }
       );
@@ -61,13 +108,14 @@ export default {
 
       const answer =
         geminiData.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Maaf, NESHI belum mendapat jawaban.";
+        "Ehh, maaf ya. Aku belum bisa menemukan jawabannya.";
 
-      // Bersihkan emoji untuk Giggy
       const speechText = answer
         .replace(/\p{Extended_Pictographic}/gu, "")
         .replace(/\p{Emoji_Modifier}/gu, "")
         .replace(/[\uFE0F\u200D]/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/[*_`#]/g, "")
         .trim()
         .slice(0, 3000);
 
@@ -98,35 +146,35 @@ export default {
           );
 
           if (voiceResponse.status === 303) {
-  audioUrl = voiceResponse.headers.get("Location");
+            audioUrl = voiceResponse.headers.get("Location");
 
-} else if (
-  voiceResponse.ok &&
-  voiceResponse.headers.get("Content-Type")?.includes("audio")
-) {
-  const audioBuffer = await voiceResponse.arrayBuffer();
-  const bytes = new Uint8Array(audioBuffer);
+          } else if (
+            voiceResponse.ok &&
+            voiceResponse.headers.get("Content-Type")?.includes("audio")
+          ) {
+            const audioBuffer = await voiceResponse.arrayBuffer();
+            const bytes = new Uint8Array(audioBuffer);
 
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) {
+              binary += String.fromCharCode(bytes[i]);
+            }
 
-  const audioBase64 = btoa(binary);
+            return json({
+              answer,
+              audioBase64: btoa(binary),
+              voice: "Kirana Dewi"
+            });
 
-  return json({
-    answer,
-    audioBase64,
-    voice: "Kirana Dewi"
-  });
+          } else {
+            const detail = await voiceResponse.text();
+            voiceError = `Giggy: ${detail.slice(0, 300)}`;
+          }
 
-} else {
-  const detail = await voiceResponse.text();
-  voiceError = `Giggy: ${detail.slice(0, 300)}`;
-}
         } catch (error) {
           voiceError = error.message;
         }
+
       } else if (!env.GIGGY_API_KEY) {
         voiceError = "API Key Giggy belum dipasang.";
       }
