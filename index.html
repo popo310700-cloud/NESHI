@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -5,17 +6,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090817">
 <title>NESHI — AI Assistant</title>
+
 <style>
-:root{--bg:#080817;--panel:#111126;--purple:#9b6cff;--cyan:#39d9f5;--muted:#a9a4c9}
+:root{
+  --bg:#080817;
+  --panel:#111126;
+  --purple:#9b6cff;
+  --cyan:#39d9f5;
+  --muted:#a9a4c9
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 5%,#24164a 0,#0b0a1c 42%,#060711 100%);color:#f5f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body{
+  margin:0;
+  background:radial-gradient(circle at 50% 5%,#24164a 0,#0b0a1c 42%,#060711 100%);
+  color:#f5f2ff;
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh
+}
 .wrap{max-width:760px;margin:auto;padding:18px 15px 32px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{font-size:25px;font-weight:850;letter-spacing:3px;color:#fff;text-shadow:0 0 18px #956cff}
 .brand small{display:block;font-size:10px;letter-spacing:4px;color:var(--cyan);font-weight:600}
 .pill{font-size:11px;color:#8ef6c2;border:1px solid #236b63;background:#0b2928;padding:6px 10px;border-radius:20px}
 .hero{border:1px solid #51417d;background:linear-gradient(145deg,#19142eeb,#0c1024f2);border-radius:24px;padding:20px 17px;text-align:center;box-shadow:0 0 35px #6b3bff22;overflow:hidden}
-.avatar{object-fit:cover;width:142px;height:142px;margin:4px auto 12px;border-radius:50%;border:2px solid #946bff;box-shadow:0 0 0 8px #8a5cff18,0 0 38px #6c49ff88;background:radial-gradient(circle at 50% 35%,#6043a0,#20173f 62%,#111329);display:grid;place-items:center;font-size:76px}
+.avatar{object-fit:cover;width:142px;height:142px;margin:4px auto 12px;border-radius:50%;border:2px solid #946bff;box-shadow:0 0 0 8px #8a5cff18,0 0 38px #6c49ff88;background:radial-gradient(circle at 50% 35%,#6043a0,#20173f 62%,#111329);display:block}
 h1{font-size:24px;margin:7px 0 5px}
 .subtitle{color:#c7c1e4;font-size:14px;margin:0 auto 15px;max-width:420px}
 .status{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#b8b2d8;font-size:11px}
@@ -28,10 +42,11 @@ h1{font-size:24px;margin:7px 0 5px}
 .user{background:#29204c;border:1px solid #7454bc;align-self:flex-end}
 .controls{display:flex;gap:9px;margin-top:12px}
 input{min-width:0;flex:1;background:#090a18;border:1px solid #393456;color:white;border-radius:13px;padding:13px;font-size:14px;outline:none}
-button{border:0;border-radius:13px;padding:0 15px;background:linear-gradient(135deg,#8757ed,#4a8dff);color:white;font-weight:700;font-size:14px}
+button{border:0;border-radius:13px;padding:0 15px;background:linear-gradient(135deg,#8757ed,#4a8dff);color:white;font-weight:700;font-size:14px;cursor:pointer}
 button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .microw{text-align:center;margin:17px 0 4px}
-.mic{width:68px;height:68px;border-radius:50%;border:2px solid #55dff8;background:radial-gradient(circle,#433080,#16152d);font-size:27px;box-shadow:0 0 24px #6c57ff77;cursor:pointer}
+.mic{width:68px;height:68px;border-radius:50%;border:2px solid #55dff8;background:radial-gradient(circle,#433080,#16152d);font-size:27px;box-shadow:0 0 24px #6c57ff77}
 .mic.listening{background:linear-gradient(135deg,#a348db,#167fbc);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 35px #45e6ff}}
 #micStatus{font-size:12px;color:var(--cyan);margin-top:8px}
@@ -39,29 +54,77 @@ button:active{transform:scale(.97)}
 footer{text-align:center;color:#77728f;font-size:10px;margin-top:18px}
 </style>
 </head>
+
 <body>
 <div class="wrap">
-<header><div class="brand">✦ NESHI<small>PERSONAL AI ASSISTANT</small></div><div class="pill">● SIAP</div></header>
+
+<header>
+  <div class="brand">✦ NESHI<small>PERSONAL AI ASSISTANT</small></div>
+  <div class="pill">● SIAP</div>
+</header>
+
 <section class="hero">
   <img class="avatar" src="file_00000000a414921193c8444a0c18dddf.png" alt="NESHI">
   <h1>Halo, aku NESHI ✨</h1>
   <p class="subtitle">Teman AI kamu. Aku siap menemani ngobrol dan membantu mencari jawaban.</p>
-  <div class="status"><span>Antarmuka aktif</span><span>Suara browser</span><span>Mode demo</span></div>
+
+  <div class="status">
+    <span>Antarmuka aktif</span>
+    <span>Gemini AI aktif</span>
+    <span>Suara Kirana Dewi</span>
+  </div>
 </section>
+
 <section class="chat">
-  <div class="chathead"><strong>RUANG OBROLAN</strong><span>NESHI • online</span></div>
-  <div class="messages" id="messages"><div class="msg bot">Haii! Aku NESHI. 💜 Tulis pesan atau tekan tombol mikrofon untuk mencoba fitur suara.</div></div>
-  <div class="controls"><input id="prompt" placeholder="Ketik pesan untuk NESHI..." autocomplete="off"><button id="send">Kirim</button></div>
-  <div class="microw"><button class="mic" id="mic" aria-label="Mulai bicara">🎙️</button><div id="micStatus">Tekan untuk berbicara</div></div>
+  <div class="chathead">
+    <strong>RUANG OBROLAN</strong>
+    <span>NESHI • online</span>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="msg bot">Haii! Aku NESHI. 💜 Tulis pesan atau tekan tombol mikrofon untuk ngobrol denganku.</div>
+  </div>
+
+  <div class="controls">
+    <input id="prompt" placeholder="Ketik pesan untuk NESHI..." autocomplete="off">
+    <button id="send">Kirim</button>
+  </div>
+
+  <div class="microw">
+    <button class="mic" id="mic" aria-label="Mulai bicara">🎙️</button>
+    <div id="micStatus">Tekan untuk berbicara</div>
+  </div>
 </section>
-<p class="hint">Catatan: ini prototipe awal. Pengenalan suara bergantung pada dukungan browser dan izin mikrofon. Jawaban AI sungguhan dan pencarian internet akan kita sambungkan pada tahap berikutnya.</p>
+
+<p class="hint">
+  Catatan: Pengenalan suara bergantung pada dukungan browser dan izin mikrofon.
+</p>
+
 <footer>NESHI © 2026 • Dibuat dengan 💜</footer>
+
 </div>
+
 <script>
-const messages=document.getElementById('messages'), input=document.getElementById('prompt');
-function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+const messages = document.getElementById('messages');
+const input = document.getElementById('prompt');
+const sendButton = document.getElementById('send');
+
+function add(text, who) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + who;
+  el.textContent = text;
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
 async function reply(text) {
-  add("Sebentar ya, aku sedang berpikir... 💜", "bot");
+  const loading = document.createElement('div');
+  loading.className = 'msg bot';
+  loading.textContent = 'Sebentar ya, aku sedang berpikir... 💜';
+  messages.appendChild(loading);
+  messages.scrollTop = messages.scrollHeight;
+
+  sendButton.disabled = true;
 
   try {
     const response = await fetch(
@@ -79,61 +142,116 @@ async function reply(text) {
 
     const data = await response.json();
 
-    const messagesList = messages.querySelectorAll(".bot");
-    const lastMessage = messagesList[messagesList.length - 1];
-
     if (!response.ok) {
       throw new Error(data.error || "Gemini tidak merespons.");
     }
 
-    lastMessage.textContent = data.answer;
+    loading.textContent = data.answer || "Maaf, NESHI belum menerima jawaban.";
 
+    if (data.audioBase64) {
+      const audio = new Audio(
+        "data:audio/mpeg;base64," + data.audioBase64
+      );
 
-if (data.audioBase64) {
-  const audio = new Audio(
-    "data:audio/mpeg;base64," + data.audioBase64
-  );
+      audio.play().catch(error => {
+        console.log("Audio gagal diputar:", error);
+      });
 
-  audio.play().catch(error => {
-    console.log("Audio gagal diputar:", error);
-  });
+    } else if (data.audioUrl) {
+      const audio = new Audio(data.audioUrl);
 
-} else if (data.audioUrl) {
-  const audio = new Audio(data.audioUrl);
+      audio.play().catch(error => {
+        console.log("Audio gagal diputar:", error);
+      });
 
-  audio.play().catch(error => {
-    console.log("Audio gagal diputar:", error);
-  });
-
-} else {
-  add("Suara NESHI belum tersedia. 💜", "bot");
-  console.log(data.voiceError);
-}
-    
-} else {
-  add(
-    "Jawabanku sudah siap, tapi suara belum tersedia. 💜 " +
-    (data.voiceError || "Giggy tidak memberikan audio.")
-  , "bot");
-}
+    } else {
+      add(
+        "Suara NESHI belum tersedia. 💜 " +
+        (data.voiceError || ""),
+        "bot"
+      );
+      console.log(data.voiceError);
+    }
 
   } catch (error) {
-    add("Maaf, koneksi NESHI bermasalah: " + error.message, "bot");
+    loading.textContent =
+      "Maaf, koneksi NESHI bermasalah: " + error.message;
+  } finally {
+    sendButton.disabled = false;
+    input.focus();
   }
 }
-function send(){const v=input.value.trim();if(!v)return;add(v,'user');input.value='';setTimeout(()=>reply(v),250)}
-document.getElementById('send').addEventListener('click',send);
-input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-const mic=document.getElementById('mic'), status=document.getElementById('micStatus');
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){mic.disabled=true;status.textContent='Browser ini belum mendukung pengenalan suara.'}
-else{const rec=new SR();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;
- mic.addEventListener('click',()=>{try{rec.start()}catch(e){}});
- rec.onstart=()=>{mic.classList.add('listening');status.textContent='Mendengarkan...'};
- rec.onresult=e=>{input.value=e.results[0][0].transcript;send()};
- rec.onerror=e=>{status.textContent='Mikrofon tidak tersedia: '+e.error};
- rec.onend=()=>{mic.classList.remove('listening');if(status.textContent==='Mendengarkan...')status.textContent='Tekan untuk berbicara'};
+
+function send() {
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  add(value, 'user');
+  input.value = '';
+  reply(value);
+}
+
+sendButton.addEventListener('click', send);
+
+input.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    send();
+  }
+});
+
+// FITUR MIKROFON
+const mic = document.getElementById('mic');
+const micStatus = document.getElementById('micStatus');
+
+const SR =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (!SR) {
+  mic.disabled = true;
+  micStatus.textContent =
+    'Browser ini belum mendukung pengenalan suara.';
+} else {
+  const rec = new SR();
+
+  rec.lang = 'id-ID';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  mic.addEventListener('click', () => {
+    try {
+      rec.start();
+    } catch (error) {
+      micStatus.textContent =
+        'Mikrofon sedang digunakan. Coba lagi.';
+    }
+  });
+
+  rec.onstart = () => {
+    mic.classList.add('listening');
+    micStatus.textContent = 'Mendengarkan...';
+  };
+
+  rec.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    send();
+  };
+
+  rec.onerror = event => {
+    micStatus.textContent =
+      'Mikrofon bermasalah: ' + event.error;
+  };
+
+  rec.onend = () => {
+    mic.classList.remove('listening');
+
+    if (micStatus.textContent === 'Mendengarkan...') {
+      micStatus.textContent = 'Tekan untuk berbicara';
+    }
+  };
 }
 </script>
+
 </body>
 </html>
