@@ -98,11 +98,32 @@ export default {
           );
 
           if (voiceResponse.status === 303) {
-            audioUrl = voiceResponse.headers.get("Location");
-          } else {
-            const detail = await voiceResponse.text();
-            voiceError = `Giggy: ${detail.slice(0, 300)}`;
-          }
+  audioUrl = voiceResponse.headers.get("Location");
+
+} else if (
+  voiceResponse.ok &&
+  voiceResponse.headers.get("Content-Type")?.includes("audio")
+) {
+  const audioBuffer = await voiceResponse.arrayBuffer();
+  const bytes = new Uint8Array(audioBuffer);
+
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+
+  const audioBase64 = btoa(binary);
+
+  return json({
+    answer,
+    audioBase64,
+    voice: "Kirana Dewi"
+  });
+
+} else {
+  const detail = await voiceResponse.text();
+  voiceError = `Giggy: ${detail.slice(0, 300)}`;
+}
         } catch (error) {
           voiceError = error.message;
         }
