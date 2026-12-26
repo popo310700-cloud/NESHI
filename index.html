@@ -100,14 +100,6 @@ async function reply(text) {
     add("Maaf, koneksi NESHI bermasalah: " + error.message, "bot");
   }
 }
-{
- const t=text.toLowerCase(); let answer='Aku masih dalam mode demo, jadi belum bisa memproses semua pertanyaan. Nanti kita sambungkan ke AI sungguhan ya! 💜';
- if(/halo|hai|hi|hello/.test(t)) answer='Halooo! Senang kamu datang. Ada yang ingin kamu lakukan hari ini? ✨';
- else if(/nama/.test(t)) answer='Namaku NESHI! Aku asisten AI perempuan yang siap membantu kamu. 💜';
- else if(/siapa kamu|tentang kamu/.test(t)) answer='Aku NESHI, asisten virtual dengan kepribadian ramah, cerdas, ceria, dan bisa serius saat dibutuhkan.';
- else if(/terima kasih|makasih/.test(t)) answer='Sama-samaaa! Senang bisa membantu kamu. ♡';
- add(answer,'bot'); if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.lang='id-ID';u.rate=1; speechSynthesis.speak(u)}
-}
 function send(){const v=input.value.trim();if(!v)return;add(v,'user');input.value='';setTimeout(()=>reply(v),250)}
 document.getElementById('send').addEventListener('click',send);
 input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
