@@ -94,10 +94,10 @@ async function reply(text) {
     add("Suara NESHI belum bisa diputar. 💜", "bot");
   });
 } else {
-  add("Jawabanku sudah siap, tapi suara belum tersedia. 💜", "bot");
-  if (data.voiceError) {
-    console.log(data.voiceError);
-  }
+  add(
+    "Jawabanku sudah siap, tapi suara belum tersedia. 💜 " +
+    (data.voiceError || "Giggy tidak memberikan audio.")
+  , "bot");
 }
 
   } catch (error) {
