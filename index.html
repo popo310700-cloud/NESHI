@@ -88,13 +88,17 @@ async function reply(text) {
 
     lastMessage.textContent = data.answer;
 
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const voice = new SpeechSynthesisUtterance(data.answer);
-      voice.lang = "id-ID";
-      voice.rate = 1;
-      speechSynthesis.speak(voice);
-    }
+    if (data.audioUrl) {
+  const audio = new Audio(data.audioUrl);
+  audio.play().catch(() => {
+    add("Suara NESHI belum bisa diputar. 💜", "bot");
+  });
+} else {
+  add("Jawabanku sudah siap, tapi suara belum tersedia. 💜", "bot");
+  if (data.voiceError) {
+    console.log(data.voiceError);
+  }
+}
 
   } catch (error) {
     add("Maaf, koneksi NESHI bermasalah: " + error.message, "bot");
