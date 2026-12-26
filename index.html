@@ -60,7 +60,47 @@ footer{text-align:center;color:#77728f;font-size:10px;margin-top:18px}
 <script>
 const messages=document.getElementById('messages'), input=document.getElementById('prompt');
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
-function reply(text){
+async function reply(text) {
+  add("Sebentar ya, aku sedang berpikir... 💜", "bot");
+
+  try {
+    const response = await fetch(
+      "https://proud-truth-d04b.popo310700.workers.dev/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: text
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    const messagesList = messages.querySelectorAll(".bot");
+    const lastMessage = messagesList[messagesList.length - 1];
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gemini tidak merespons.");
+    }
+
+    lastMessage.textContent = data.answer;
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const voice = new SpeechSynthesisUtterance(data.answer);
+      voice.lang = "id-ID";
+      voice.rate = 1;
+      speechSynthesis.speak(voice);
+    }
+
+  } catch (error) {
+    add("Maaf, koneksi NESHI bermasalah: " + error.message, "bot");
+  }
+}
+{
  const t=text.toLowerCase(); let answer='Aku masih dalam mode demo, jadi belum bisa memproses semua pertanyaan. Nanti kita sambungkan ke AI sungguhan ya! 💜';
  if(/halo|hai|hi|hello/.test(t)) answer='Halooo! Senang kamu datang. Ada yang ingin kamu lakukan hari ini? ✨';
  else if(/nama/.test(t)) answer='Namaku NESHI! Aku asisten AI perempuan yang siap membantu kamu. 💜';
