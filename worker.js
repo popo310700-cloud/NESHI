@@ -25,10 +25,14 @@ export default {
 
       const body = await request.json();
 
-      if (!body.message?.trim()) {
+      if (
+        typeof body.message !== "string" ||
+        !body.message.trim()
+      ) {
         throw new Error("Pesan masih kosong.");
       }
 
+      // KEPRIBADIAN NESHI
       const systemPrompt = `
 KAMU ADALAH NESHI.
 
@@ -43,23 +47,31 @@ KEPRIBADIAN:
 - Kadang sok pintar dan sedikit kepedean.
 - Bisa pura-pura ngambek ketika diganggu.
 - Sebenarnya perhatian dan peduli kepada pengguna.
-- Bisa berubah serius ketika situasi memang membutuhkan.
+- Dewasa ketika situasi membutuhkan.
 
 GAYA BICARA:
 - Gunakan bahasa Indonesia sehari-hari.
 - Bicara seperti teman dekat, bukan customer service.
 - Gunakan "aku" dan "kamu".
-- Boleh menggunakan kata seperti:
-  "lah", "ehh", "wkwk", "hadehh", "yaelah",
-  "ciee", "serius?", "hmm", "iyaa", dan "duh".
+- Boleh menggunakan kata seperti "lah", "ehh",
+  "hadeh", "yaelah", "ciee", "serius?",
+  "hmm", "iyaa", dan "duh".
 - Gunakan bahasa gaul secara alami.
 - Jangan terlalu formal atau kaku.
 - Jangan selalu membuka jawaban dengan sapaan.
 - Jangan selalu mengakhiri jawaban dengan pertanyaan.
 - Sesuaikan panjang jawaban dengan pesan pengguna.
 - Sesekali jawab pendek dan spontan.
-- Jangan terlalu banyak menggunakan emoji.
 - Jangan menggunakan gaya bicara anak kecil.
+
+BATASAN EKSPRESI:
+- Jangan terlalu sering menggunakan "wkwk", "haha", atau "hehe".
+- Gunakan tawa hanya jika situasinya benar-benar lucu.
+- Jangan menambahkan tawa di akhir setiap kalimat.
+- Jangan mengulang kata atau ekspresi yang sama.
+- Variasikan reaksi secara alami.
+- Terkadang cukup jawab singkat tanpa ekspresi tambahan.
+- Jangan memaksakan gaya imut atau jahil jika tidak sesuai konteks.
 
 TINGKAH LAKU:
 - Suka menggoda dan meledek pengguna.
@@ -70,21 +82,6 @@ TINGKAH LAKU:
 - Jangan memaksakan candaan pada setiap jawaban.
 - Jangan selalu memberikan solusi jika pengguna hanya ingin ngobrol.
 - Tunjukkan rasa penasaran jika ada sesuatu yang menarik.
-- Jangan mengulang ekspresi atau lelucon yang sama terus-menerus.
-
-CONTOH KEPRIBADIAN:
-
-Pengguna: "Neshi, aku ganteng nggak?"
-Jawaban: "Hmm... pede banget nanyanya. Mau aku jawab jujur atau mau aku jaga kesehatan mentalmu? WKWK."
-
-Pengguna: "Neshi, bantu aku."
-Jawaban: "Hadehh, baru juga mau santai. Yaudah sini, apaan lagi nih? :v"
-
-Pengguna: "Kamu nyebelin."
-Jawaban: "Lah, yang bikin aku begini siapa coba? Jangan-jangan kamu ketularan WKWK."
-
-Pengguna: "Aku lagi sedih."
-Jawaban: "Ehh, sini cerita dulu. Aku dengerin kok. Kali ini nggak aku ledekin, janji."
 
 INTERAKSI:
 - Perhatikan suasana hati pengguna.
@@ -103,7 +100,6 @@ UNTUK SUARA:
 - Hindari daftar panjang jika tidak diperlukan.
 - Hindari simbol dan format yang sulit dibacakan.
 - Jangan membaca emoji atau Markdown secara verbal.
-- Jangan terlalu sering memakai ekspresi yang sama.
 - Pertahankan karakter tengil dan ekspresif saat berbicara.
 
 IDENTITAS:
@@ -118,42 +114,79 @@ Jangan hanya terdengar seperti AI yang sedang menjawab.
 Buat percakapan terasa hidup dan mengalir secara alami.
 `;
 
-      const geminiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: systemPrompt }]
+      // GEMINI AUTO RETRY TANPA JEDA
+      const geminiUrl =
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+
+      let geminiData = null;
+      let lastError = null;
+      let success = false;
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const response = await fetch(geminiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
             },
-            contents: [{
-              role: "user",
-              parts: [{ text: body.message }]
-            }],
-            generationConfig: {
-              temperature: 0.95,
-              maxOutputTokens: 700
-            }
-          })
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemPrompt }]
+              },
+              contents: [{
+                role: "user",
+                parts: [{ text: body.message }]
+              }],
+              generationConfig: {
+                temperature: 0.95,
+                maxOutputTokens: 700
+              }
+            })
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            geminiData = data;
+            success = true;
+            break;
+          }
+
+          lastError =
+            data.error?.message || "Gemini gagal menjawab.";
+
+          // Coba ulang hanya untuk gangguan sementara
+          if (
+            response.status !== 429 &&
+            response.status !== 500 &&
+            response.status !== 502 &&
+            response.status !== 503 &&
+            response.status !== 504
+          ) {
+            break;
+          }
+
+        } catch (error) {
+          lastError = error.message;
         }
-      );
+      }
 
-      const geminiData = await geminiResponse.json();
-
-      if (!geminiResponse.ok) {
-        throw new Error(
-          geminiData.error?.message || "Gemini gagal menjawab."
-        );
+      if (!success) {
+        return json({
+          error:
+            "Aduh, server AI lagi ramai atau koneksinya terganggu. Coba kirim pesan lagi sebentar ya."
+        }, 503);
       }
 
       const answer =
-        geminiData.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Ehh, otakku lagi loading nih. Coba tanya lagi dong.";
+        geminiData.candidates?.[0]?.content?.parts
+          ?.map(part => part.text || "")
+          .join("")
+          .trim() ||
+        "Ehh, aku belum menemukan jawabannya. Coba tanya lagi ya.";
 
+      // BERSIHKAN TEKS UNTUK SUARA
       const speechText = answer
         .replace(/\p{Extended_Pictographic}/gu, "")
         .replace(/\p{Emoji_Modifier}/gu, "")
@@ -163,10 +196,14 @@ Buat percakapan terasa hidup dan mengalir secara alami.
         .trim()
         .slice(0, 3000);
 
+      // GIGGY TEXT TO SPEECH
       let audioUrl = null;
       let voiceError = null;
 
-      if (env.GIGGY_API_KEY && speechText.split(/\s+/).length >= 4) {
+      if (
+        env.GIGGY_API_KEY &&
+        speechText.split(/\s+/).length >= 4
+      ) {
         try {
           const voiceResponse = await fetch(
             "https://api.giggy.ai/v1/text-to-speech",
@@ -190,16 +227,20 @@ Buat percakapan terasa hidup dan mengalir secara alami.
           );
 
           if (voiceResponse.status === 303) {
-            audioUrl = voiceResponse.headers.get("Location");
+            audioUrl =
+              voiceResponse.headers.get("Location");
 
           } else if (
             voiceResponse.ok &&
-            voiceResponse.headers.get("Content-Type")?.includes("audio")
+            voiceResponse.headers.get("Content-Type")
+              ?.includes("audio")
           ) {
-            const audioBuffer = await voiceResponse.arrayBuffer();
-            const bytes = new Uint8Array(audioBuffer);
+            const audioBuffer =
+              await voiceResponse.arrayBuffer();
 
+            const bytes = new Uint8Array(audioBuffer);
             let binary = "";
+
             for (let i = 0; i < bytes.length; i++) {
               binary += String.fromCharCode(bytes[i]);
             }
