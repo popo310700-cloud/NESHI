@@ -7,15 +7,15 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
+    const json = (data, status = 200) =>
+      Response.json(data, { status, headers: cors });
+
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
     }
 
     if (request.method !== "POST") {
-      return Response.json(
-        { error: "Gunakan metode POST." },
-        { status: 405, headers: cors }
-      );
+      return json({ error: "Gunakan metode POST." }, 405);
     }
 
     try {
@@ -25,11 +25,12 @@ export default {
 
       const body = await request.json();
 
-      if (!body.message) {
+      if (!body.message?.trim()) {
         throw new Error("Pesan masih kosong.");
       }
 
-      const response = await fetch(
+      // 1. Dapatkan jawaban dari Gemini
+      const geminiResponse = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
           method: "POST",
@@ -51,26 +52,70 @@ export default {
         }
       );
 
-      const data = await response.json();
+      const geminiData = await geminiResponse.json();
 
-      if (!response.ok) {
-        return Response.json(
-          { error: data.error?.message || "Gemini gagal menjawab." },
-          { status: response.status, headers: cors }
+      if (!geminiResponse.ok) {
+        throw new Error(
+          geminiData.error?.message || "Gemini gagal menjawab."
         );
       }
 
       const answer =
-        data.candidates?.[0]?.content?.parts?.[0]?.text ||
+        geminiData.candidates?.[0]?.content?.parts?.[0]?.text ||
         "Maaf, NESHI belum mendapat jawaban.";
 
-      return Response.json({ answer }, { headers: cors });
+      // 2. Ubah jawaban menjadi suara Kirana Dewi
+      let audioUrl = null;
+      let voiceError = null;
+
+      if (env.GIGGY_API_KEY && answer.trim().split(/\s+/).length >= 4) {
+        try {
+          const voiceResponse = await fetch(
+            "https://api.giggy.ai/v1/text-to-speech",
+            {
+              method: "POST",
+              redirect: "manual",
+              headers: {
+                "Content-Type": "application/json",
+                "xi-api-key": env.GIGGY_API_KEY
+              },
+              body: JSON.stringify({
+                text: answer.slice(0, 3000),
+                voice_id: "149d3d91-b269-4464-9561-40c3df062308",
+                mode: "fast",
+                output_format: "mp3_24000_160",
+                voice_settings: {
+                  speed: 1
+                }
+              })
+            }
+          );
+
+          if (voiceResponse.status === 303) {
+            audioUrl = voiceResponse.headers.get("Location");
+          } else {
+            const detail = await voiceResponse.text();
+            voiceError = `Giggy: ${detail.slice(0, 300)}`;
+          }
+        } catch (error) {
+          voiceError = error.message;
+        }
+      } else if (!env.GIGGY_API_KEY) {
+        voiceError = "API Key Giggy belum dipasang.";
+      }
+
+      // 3. Kirim jawaban dan alamat audio ke website
+      return json({
+        answer,
+        audioUrl,
+        voice: "Kirana Dewi",
+        voiceError
+      });
 
     } catch (error) {
-      return Response.json(
-        { error: error.message || "Terjadi kesalahan." },
-        { status: 500, headers: cors }
-      );
+      return json({
+        error: error.message || "Terjadi kesalahan."
+      }, 500);
     }
   }
 };
