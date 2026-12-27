@@ -29,6 +29,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
+
+      - name: Periksa AndroidManifest
+        working-directory: android
+        run: |
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('app/src/main/AndroidManifest.xml'); print('Manifest XML valid')"
+          
       - name: Build APK
         working-directory: android
         run: gradle :app:assembleDebug --stacktrace
